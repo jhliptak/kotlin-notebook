@@ -53,8 +53,6 @@ allprojects {
         maven("https://cache-redirector.jetbrains.com/packages.jetbrains.team/maven/p/ij/intellij-dependencies")
         intellijPlatform {
             defaultRepositories()
-            // Nightly snapshots for branch 262
-            nightly()
         }
     }
 

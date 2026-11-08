@@ -4,13 +4,14 @@ package com.intellij.kotlin.jupyter.k2.scriptingSupport
 import com.intellij.kotlin.jupyter.core.util.sourceRootsForProjectModuleDependencies
 import com.intellij.kotlin.jupyter.core.util.toBackedNotebookFile
 import com.intellij.kotlin.jupyter.k2.project.model.addOrUpdateLibraryEntity
+import com.intellij.kotlin.jupyter.k2.project.model.notebookLibraryId
 import com.intellij.openapi.project.Project
 import com.intellij.platform.backend.workspace.toVirtualFileUrl
 import com.intellij.platform.backend.workspace.virtualFile
 import com.intellij.platform.backend.workspace.workspaceModel
 import com.intellij.platform.workspace.storage.MutableEntityStorage
 import com.intellij.platform.workspace.storage.url.VirtualFileUrl
-import org.jetbrains.kotlin.idea.core.script.k2.modules.KotlinScriptLibraryEntityId
+import org.jetbrains.kotlin.idea.core.script.modules.KotlinScriptLibraryEntityId
 import java.nio.file.Path
 import kotlin.io.path.extension
 import kotlin.io.path.isDirectory
@@ -61,7 +62,7 @@ class CompiledSnippets(
         val (classes, sources) = getAllLibraryRoots(project)
         if (classes.isEmpty()) return emptyList()
 
-        val libraryId = KotlinScriptLibraryEntityId(classes)
+        val libraryId = notebookLibraryId(classes)
         entityStorage.addOrUpdateLibraryEntity(
             libraryId, sources,
             usedInScripts = setOf(topLevelFileUrl)
@@ -101,7 +102,7 @@ class Jars(
                     it.presentableUrl.contains(presentableName)
                 }
 
-                val libraryId = KotlinScriptLibraryEntityId(listOf(virtualFileUrl))
+                val libraryId = notebookLibraryId(listOf(virtualFileUrl))
                 entityStorage.addOrUpdateLibraryEntity(
                     libraryId, listOfNotNull(sourceRoot),
                     usedInScripts = setOf(topLevelFileUrl)

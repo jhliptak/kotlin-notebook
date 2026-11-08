@@ -29,13 +29,14 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.jetbrains.kotlin.idea.core.script.k2.asCompilationConfiguration
-import org.jetbrains.kotlin.idea.core.script.k2.definitions.ScriptDefinitionProviderImpl
-import org.jetbrains.kotlin.idea.core.script.k2.definitions.ScriptDefinitionsModificationTracker
+import org.jetbrains.kotlin.idea.core.script.asCompilationConfiguration
+import org.jetbrains.kotlin.idea.core.script.definitions.ScriptDefinitionProviderImpl
+import org.jetbrains.kotlin.idea.core.script.definitions.ScriptDefinitionsModificationTracker
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.scripting.resolve.ScriptCompilationConfigurationWrapper
 import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
+import kotlin.script.experimental.api.baseClass
 import kotlin.script.experimental.api.implicitReceivers
 
 private val LOG = KotlinNotebookLoggerFactory.getInstance(K2ScriptingSupportUpdater::class)
@@ -101,9 +102,16 @@ internal class K2ScriptingSupportUpdater(updaterConstructorData: UpdaterConstruc
      * Note: calling 'currentDefinitions' might invoke computations
      */
     private fun requestDefinitionReloadIfNecessary() {
-        val notebookDefinition = project.notebookScriptDefinitionWrapper
+        val notebookDefinition = project.notebookScriptDefinitionWrapper.compilationScriptDefinition
+        val notebookBaseClass = notebookDefinition.compilationConfiguration[ScriptCompilationConfiguration.baseClass]
         val definitions = ScriptDefinitionProviderImpl.getInstance(project).currentDefinitions
-        if (definitions.contains(notebookDefinition.compilationScriptDefinition)) return
+        // The Kotlin plugin rebuilds provided definitions (see KotlinNotebookScriptDefinitionsProvider),
+        // so the notebook definition can't be found by identity; match it by base class and file extension.
+        val isRegistered = definitions.any {
+            it.fileExtension == notebookDefinition.fileExtension &&
+                it.compilationConfiguration[ScriptCompilationConfiguration.baseClass] == notebookBaseClass
+        }
+        if (isRegistered) return
 
         ScriptDefinitionsModificationTracker.getInstance(project).incModificationCount()
     }

@@ -18,7 +18,7 @@
     <extensions defaultExtensionNs="org.jetbrains.kotlin">
         <scriptEntityProvider implementation="com.intellij.kotlin.jupyter.k2.scriptingSupport.NotebookKotlinScriptEntityProvider"/>
         <k2KaModuleFactory implementation="com.intellij.kotlin.jupyter.k2.scriptingSupport.fir.FirKaNotebookModuleFactory"/>
-        <scriptDefinitionsSource implementation="com.intellij.kotlin.jupyter.k2.scriptingSupport.KotlinNotebookScriptDefinitionsSource"/>
+        <scriptDefinitionsProvider implementation="com.intellij.kotlin.jupyter.k2.scriptingSupport.KotlinNotebookScriptDefinitionsProvider"/>
         <kotlinContentScopeRefiner implementation="com.intellij.kotlin.jupyter.k2.codeInsight.NotebookKaModuleScopeRefiner"/>
     </extensions>
 

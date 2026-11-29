@@ -110,6 +110,12 @@
       <plugin id="com.intellij.notebooks.core"/>
       <plugin id="intellij.jupyter"/>
       <module name="intellij.java.backend"/>
+      <!-- The bundled kotlin-jupyter libs in lib/ (loaded by this main descriptor's class loader) need
+           kotlin-jupyter-protocol(-api) and zmq-protocol classes. Since 2026.3 the Jupyter plugin keeps those in
+           its private intellij.jupyter.execution.libraries.zmqProtocol content module, reachable only through
+           intellij.jupyter.execution. Sharing that copy (instead of bundling our own) avoids loader-constraint
+           clashes, because intellij.jupyter.execution's API uses protocol types such as RawMessage. -->
+      <module name="intellij.jupyter.execution"/>
     </dependencies>
 
 </idea-plugin>

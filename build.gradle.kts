@@ -81,7 +81,9 @@ allprojects {
 dependencies {
     intellijPlatform {
         intellijIdeaUltimate(providers.gradleProperty("intellijPlatformVersion")) {
-            useInstaller = false
+            // The installer distribution ships native bits (e.g. JCEF's cef_server) that the Maven-repository
+            // archive lacks; without them runIde can't render HTML/JS cell outputs.
+            useInstaller = true
         }
 
         // Plugin dependencies – these become binary deps in the standalone repository
